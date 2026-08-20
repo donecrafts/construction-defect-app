@@ -1,0 +1,525 @@
+import type { Activity, Defect, Person, Photo, Project } from "../types";
+
+function daysFromNow(days: number, hours = 10): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(hours, 15, 0, 0);
+  return d.toISOString();
+}
+
+function photo(id: string, url: string, daysAgo: number, caption?: string): Photo {
+  return { id, url, caption, takenAt: daysFromNow(-daysAgo, 9) };
+}
+
+function act(
+  id: string,
+  daysAgo: number,
+  actorId: string,
+  kind: Activity["kind"],
+  message: string,
+  extra: Partial<Activity> = {},
+): Activity {
+  return {
+    id,
+    at: daysFromNow(-daysAgo, 11),
+    actorId,
+    kind,
+    message,
+    ...extra,
+  };
+}
+
+export const people: Person[] = [
+  {
+    id: "p-maya",
+    name: "Maya Chen",
+    role: "site-manager",
+    company: "Northline Build",
+    initials: "MC",
+    email: "maya.chen@northline.build",
+  },
+  {
+    id: "p-james",
+    name: "James Okonkwo",
+    role: "inspector",
+    company: "Northline Build",
+    initials: "JO",
+    email: "james.okonkwo@northline.build",
+  },
+  {
+    id: "p-priya",
+    name: "Priya Shah",
+    role: "contractor",
+    trade: "electrical",
+    company: "Volt & Co",
+    initials: "PS",
+    email: "priya@voltandco.example",
+  },
+  {
+    id: "p-luis",
+    name: "Luis Ferreira",
+    role: "contractor",
+    trade: "plumbing",
+    company: "AquaLine Services",
+    initials: "LF",
+    email: "luis@aqualine.example",
+  },
+  {
+    id: "p-hana",
+    name: "Hana Berg",
+    role: "contractor",
+    trade: "finishes",
+    company: "Meridian Finishes",
+    initials: "HB",
+    email: "hana@meridian.example",
+  },
+  {
+    id: "p-omar",
+    name: "Omar Haddad",
+    role: "contractor",
+    trade: "structural",
+    company: "Ridge Structural",
+    initials: "OH",
+    email: "omar@ridge.example",
+  },
+];
+
+export const projects: Project[] = [
+  {
+    id: "pr-riverside",
+    name: "Riverside Residences — Tower B",
+    code: "RR-B",
+    client: "Harborview Developments",
+    address: "18 Quay Lane, Lagos Island",
+    status: "active",
+    startDate: daysFromNow(-210, 8),
+    targetHandover: daysFromNow(42, 17),
+    floors: [
+      { id: "fl-b1", name: "Basement B1", level: -1, units: ["Plant", "Car park"] },
+      { id: "fl-g", name: "Ground", level: 0, units: ["Lobby", "Amenity", "Retail 1"] },
+      {
+        id: "fl-10",
+        name: "Level 10",
+        level: 10,
+        units: ["10A", "10B", "10C", "10D", "Corridor"],
+      },
+      {
+        id: "fl-11",
+        name: "Level 11",
+        level: 11,
+        units: ["11A", "11B", "11C", "11D", "Corridor"],
+      },
+      {
+        id: "fl-12",
+        name: "Level 12",
+        level: 12,
+        units: ["12A", "12B", "12C", "12D", "Corridor"],
+      },
+      { id: "fl-roof", name: "Roof plant", level: 18, units: ["AHU", "Tank room"] },
+    ],
+  },
+  {
+    id: "pr-harbor",
+    name: "Harbor Medical Annex",
+    code: "HMA",
+    client: "Westward Health Trust",
+    address: "4 Infirmary Close, Ikoyi",
+    status: "handover",
+    startDate: daysFromNow(-380, 8),
+    targetHandover: daysFromNow(9, 17),
+    floors: [
+      { id: "hm-g", name: "Ground clinic", level: 0, units: ["Reception", "Consult 1", "Consult 2"] },
+      { id: "hm-1", name: "Level 1 wards", level: 1, units: ["Ward A", "Ward B", "Nurse station"] },
+    ],
+  },
+];
+
+const crack =
+  "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80";
+const interior =
+  "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=80";
+const wet =
+  "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=80";
+const electrical =
+  "https://images.unsplash.com/photo-1558470598-a5dd0349ee04?auto=format&fit=crop&w=1200&q=80";
+const facade =
+  "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1200&q=80";
+const ceiling =
+  "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1200&q=80";
+
+export const defects: Defect[] = [
+  {
+    id: "d-01",
+    snagNumber: 118,
+    projectId: "pr-riverside",
+    title: "Hairline crack at slab soffit, unit 12B living",
+    description:
+      "Diagonal hairline crack approximately 420 mm long at the soffit above the living-room glazing. No displacement observed. Flagged for structural review before finishes close-out.",
+    trade: "structural",
+    severity: "critical",
+    status: "assigned",
+    floorId: "fl-12",
+    unit: "12B",
+    locationNote: "Living soffit, 300 mm from glazing head",
+    pin: { x: 28, y: 42 },
+    assigneeId: "p-omar",
+    reporterId: "p-james",
+    dueDate: daysFromNow(-1, 17),
+    createdAt: daysFromNow(-6, 9),
+    updatedAt: daysFromNow(-1, 14),
+    photos: [photo("ph-01", crack, 6, "Soffit crack at glazing head")],
+    activity: [
+      act("a-01", 6, "p-james", "created", "Logged during Level 12 walk-down."),
+      act("a-02", 5, "p-maya", "assignment", "Assigned to Ridge Structural.", {
+        to: "p-omar",
+      }),
+      act("a-03", 1, "p-omar", "comment", "Will inspect with a crack gauge tomorrow morning."),
+    ],
+  },
+  {
+    id: "d-02",
+    snagNumber: 119,
+    projectId: "pr-riverside",
+    title: "Kitchen island sockets not RCD-protected",
+    description:
+      "Two double sockets on the 12A kitchen island test dead on RCD trip. Circuit labelling in the CU does not match as-built drawings.",
+    trade: "electrical",
+    severity: "critical",
+    status: "in-progress",
+    floorId: "fl-12",
+    unit: "12A",
+    locationNote: "Kitchen island, north face",
+    pin: { x: 62, y: 38 },
+    assigneeId: "p-priya",
+    reporterId: "p-james",
+    dueDate: daysFromNow(1, 17),
+    createdAt: daysFromNow(-5, 10),
+    updatedAt: daysFromNow(0, 8),
+    photos: [photo("ph-02", electrical, 5, "Island sockets before test")],
+    activity: [
+      act("a-04", 5, "p-james", "created", "Failed first-fix electrical inspection."),
+      act("a-05", 4, "p-maya", "status", "Moved to in progress after Volt & Co attendance.", {
+        from: "assigned",
+        to: "in-progress",
+      }),
+      act("a-06", 0, "p-priya", "comment", "Tracing island ring. CU schedule being redrawn."),
+    ],
+  },
+  {
+    id: "d-03",
+    snagNumber: 120,
+    projectId: "pr-riverside",
+    title: "Shower tray falls reverse to waste",
+    description:
+      "Water ponds at the door threshold instead of the waste. Fall measured at ~3 mm the wrong way. Silicone already applied — will need to lift tray.",
+    trade: "plumbing",
+    severity: "major",
+    status: "ready-for-inspection",
+    floorId: "fl-11",
+    unit: "11C",
+    locationNote: "Ensuite shower, unit 11C",
+    pin: { x: 74, y: 58 },
+    assigneeId: "p-luis",
+    reporterId: "p-maya",
+    dueDate: daysFromNow(2, 17),
+    createdAt: daysFromNow(-9, 11),
+    updatedAt: daysFromNow(-1, 16),
+    photos: [photo("ph-03", wet, 9, "Ponding at shower threshold")],
+    activity: [
+      act("a-07", 9, "p-maya", "created", "Client snag during sample apartment walk."),
+      act("a-08", 2, "p-luis", "status", "Tray reset and re-silicone complete.", {
+        from: "in-progress",
+        to: "ready-for-inspection",
+      }),
+    ],
+  },
+  {
+    id: "d-04",
+    snagNumber: 121,
+    projectId: "pr-riverside",
+    title: "Paint holidays on corridor bulkhead",
+    description:
+      "Missed spots and roller ridges along the Level 12 corridor bulkhead, particularly at the east core junction.",
+    trade: "finishes",
+    severity: "minor",
+    status: "open",
+    floorId: "fl-12",
+    unit: "Corridor",
+    locationNote: "East core bulkhead",
+    pin: { x: 48, y: 18 },
+    assigneeId: null,
+    reporterId: "p-james",
+    dueDate: daysFromNow(5, 17),
+    createdAt: daysFromNow(-2, 15),
+    updatedAt: daysFromNow(-2, 15),
+    photos: [photo("ph-04", interior, 2, "Bulkhead at east core")],
+    activity: [act("a-09", 2, "p-james", "created", "Noted on weekly QA walk.")],
+  },
+  {
+    id: "d-05",
+    snagNumber: 122,
+    projectId: "pr-riverside",
+    title: "Balcony door drip flashing incomplete",
+    description:
+      "Drip flashing missing at the head of the 12D balcony sliding door. Risk of staining on the reveal after first rains.",
+    trade: "waterproofing",
+    severity: "major",
+    status: "assigned",
+    floorId: "fl-12",
+    unit: "12D",
+    locationNote: "Balcony sliding door head",
+    pin: { x: 86, y: 30 },
+    assigneeId: "p-hana",
+    reporterId: "p-james",
+    dueDate: daysFromNow(3, 17),
+    createdAt: daysFromNow(-4, 13),
+    updatedAt: daysFromNow(-3, 9),
+    photos: [photo("ph-05", facade, 4, "Door head from balcony")],
+    activity: [
+      act("a-10", 4, "p-james", "created", "Envelope inspection — flashing gap."),
+      act("a-11", 3, "p-maya", "assignment", "Parked with Meridian until envelope crew returns."),
+    ],
+  },
+  {
+    id: "d-06",
+    snagNumber: 123,
+    projectId: "pr-riverside",
+    title: "AHU condensate drain not trapped",
+    description:
+      "Roof plant AHU-2 condensate drops straight to hopper with no trap. Odour reported in the Level 12 corridor below the riser.",
+    trade: "hvac",
+    severity: "major",
+    status: "in-progress",
+    floorId: "fl-roof",
+    unit: "AHU",
+    locationNote: "AHU-2 condensate line",
+    pin: { x: 40, y: 62 },
+    assigneeId: "p-omar",
+    reporterId: "p-maya",
+    dueDate: daysFromNow(4, 17),
+    createdAt: daysFromNow(-7, 8),
+    updatedAt: daysFromNow(-1, 10),
+    photos: [photo("ph-06", ceiling, 7, "AHU-2 drain stub")],
+    activity: [
+      act("a-12", 7, "p-maya", "created", "Commissioning observation from M&E."),
+      act("a-13", 1, "p-omar", "comment", "Trap kit on order. Temporary cap in place."),
+    ],
+  },
+  {
+    id: "d-07",
+    snagNumber: 124,
+    projectId: "pr-riverside",
+    title: "Fire door closer slams on Level 11 stair",
+    description:
+      "Stair door 11-SD-02 slams and does not latch on first swing. Closer speed needs adjustment; intumescent strip also proud at the head.",
+    trade: "fire-safety",
+    severity: "major",
+    status: "open",
+    floorId: "fl-11",
+    unit: "Corridor",
+    locationNote: "Stair door 11-SD-02",
+    pin: { x: 18, y: 22 },
+    assigneeId: null,
+    reporterId: "p-james",
+    dueDate: daysFromNow(-2, 17),
+    createdAt: daysFromNow(-8, 14),
+    updatedAt: daysFromNow(-8, 14),
+    photos: [photo("ph-07", interior, 8, "Stair door from landing")],
+    activity: [act("a-14", 8, "p-james", "created", "Failed fire-door sample inspection.")],
+  },
+  {
+    id: "d-08",
+    snagNumber: 125,
+    projectId: "pr-riverside",
+    title: "Wardrobe carcass out of plumb",
+    description:
+      "Master wardrobe in 10A leans 8 mm over 2.1 m. Doors bind at the head. Packers visible at the skirting.",
+    trade: "carpentry",
+    severity: "minor",
+    status: "assigned",
+    floorId: "fl-10",
+    unit: "10A",
+    locationNote: "Master bedroom wardrobe",
+    pin: { x: 33, y: 70 },
+    assigneeId: "p-hana",
+    reporterId: "p-james",
+    dueDate: daysFromNow(6, 17),
+    createdAt: daysFromNow(-3, 16),
+    updatedAt: daysFromNow(-3, 17),
+    photos: [photo("ph-08", interior, 3, "Wardrobe doors ajar")],
+    activity: [
+      act("a-15", 3, "p-james", "created", "Joinery snag in sample unit 10A."),
+      act("a-16", 3, "p-maya", "assignment", "Assigned to Meridian Finishes."),
+    ],
+  },
+  {
+    id: "d-09",
+    snagNumber: 126,
+    projectId: "pr-riverside",
+    title: "Basement plant leak at incoming main",
+    description:
+      "Slow drip at the incoming water main flange in B1 plant. Staining on the slab; no isolation tag in place.",
+    trade: "plumbing",
+    severity: "critical",
+    status: "reopened",
+    floorId: "fl-b1",
+    unit: "Plant",
+    locationNote: "Incoming main, north wall",
+    pin: { x: 22, y: 48 },
+    assigneeId: "p-luis",
+    reporterId: "p-maya",
+    dueDate: daysFromNow(0, 17),
+    createdAt: daysFromNow(-18, 9),
+    updatedAt: daysFromNow(-1, 18),
+    photos: [photo("ph-09", wet, 18, "Flange drip"), photo("ph-10", wet, 1, "Drip returned after sign-off")],
+    activity: [
+      act("a-17", 18, "p-maya", "created", "Night security reported standing water."),
+      act("a-18", 12, "p-james", "status", "Closed after gasket replacement.", {
+        from: "ready-for-inspection",
+        to: "closed",
+      }),
+      act("a-19", 1, "p-james", "status", "Reopened — leak returned after pressure test.", {
+        from: "closed",
+        to: "reopened",
+      }),
+    ],
+  },
+  {
+    id: "d-10",
+    snagNumber: 127,
+    projectId: "pr-riverside",
+    title: "Lobby stone arris chipped at lift lobby",
+    description:
+      "Two chips on the honed stone skirting at Lift 2. Replacement pieces are on site in the finishing store.",
+    trade: "finishes",
+    severity: "observation",
+    status: "closed",
+    floorId: "fl-g",
+    unit: "Lobby",
+    locationNote: "Lift 2 skirting, south",
+    pin: { x: 55, y: 44 },
+    assigneeId: "p-hana",
+    reporterId: "p-james",
+    dueDate: daysFromNow(-4, 17),
+    createdAt: daysFromNow(-14, 10),
+    updatedAt: daysFromNow(-3, 15),
+    photos: [photo("ph-11", interior, 14, "Chip before replacement")],
+    activity: [
+      act("a-20", 14, "p-james", "created", "Noted during client lobby tour."),
+      act("a-21", 3, "p-james", "status", "Closed after stone replacement.", {
+        from: "ready-for-inspection",
+        to: "closed",
+      }),
+    ],
+  },
+  {
+    id: "d-11",
+    snagNumber: 41,
+    projectId: "pr-harbor",
+    title: "Nurse-station task lighting below spec",
+    description:
+      "Measured 180 lux at the Level 1 nurse station worktop against a 300 lux clinical spec. Diffusers appear dusty; driver may also be undersized.",
+    trade: "electrical",
+    severity: "major",
+    status: "in-progress",
+    floorId: "hm-1",
+    unit: "Nurse station",
+    locationNote: "Worktop, east run",
+    pin: { x: 50, y: 36 },
+    assigneeId: "p-priya",
+    reporterId: "p-james",
+    dueDate: daysFromNow(2, 17),
+    createdAt: daysFromNow(-11, 9),
+    updatedAt: daysFromNow(-1, 12),
+    photos: [photo("ph-12", electrical, 11, "Nurse station after hours")],
+    activity: [
+      act("a-22", 11, "p-james", "created", "Handover lux survey."),
+      act("a-23", 1, "p-priya", "comment", "Replacement drivers arriving Friday."),
+    ],
+  },
+  {
+    id: "d-12",
+    snagNumber: 42,
+    projectId: "pr-harbor",
+    title: "Consult 2 door ironmongery binds",
+    description:
+      "Privacy set scrapes the frame. 2 mm plane required at the latch side; seal also torn at the head.",
+    trade: "carpentry",
+    severity: "minor",
+    status: "ready-for-inspection",
+    floorId: "hm-g",
+    unit: "Consult 2",
+    locationNote: "Door leaf, latch side",
+    pin: { x: 68, y: 52 },
+    assigneeId: "p-hana",
+    reporterId: "p-maya",
+    dueDate: daysFromNow(1, 17),
+    createdAt: daysFromNow(-6, 14),
+    updatedAt: daysFromNow(0, 7),
+    photos: [photo("ph-13", interior, 6, "Door from corridor")],
+    activity: [
+      act("a-24", 6, "p-maya", "created", "Trust walk-through snag."),
+      act("a-25", 0, "p-hana", "status", "Planed and resealed — ready for QA.", {
+        from: "in-progress",
+        to: "ready-for-inspection",
+      }),
+    ],
+  },
+  {
+    id: "d-13",
+    snagNumber: 43,
+    projectId: "pr-harbor",
+    title: "Ward A ceiling stain after flush test",
+    description:
+      "Brown staining on two ceiling tiles in Ward A after the second-floor wet-area flush test. Dry at time of photo; source not yet confirmed.",
+    trade: "plumbing",
+    severity: "major",
+    status: "open",
+    floorId: "hm-1",
+    unit: "Ward A",
+    locationNote: "Ceiling grid, bed 3",
+    pin: { x: 34, y: 40 },
+    assigneeId: null,
+    reporterId: "p-james",
+    dueDate: daysFromNow(-3, 17),
+    createdAt: daysFromNow(-4, 18),
+    updatedAt: daysFromNow(-4, 18),
+    photos: [photo("ph-14", ceiling, 4, "Stain at bed 3")],
+    activity: [act("a-26", 4, "p-james", "created", "Found after overnight flush test.")],
+  },
+  {
+    id: "d-14",
+    snagNumber: 128,
+    projectId: "pr-riverside",
+    title: "External cladding panel out of plane",
+    description:
+      "Level 10 west elevation — one ACM panel proud by ~12 mm. Fixing clip may have missed the rail.",
+    trade: "external",
+    severity: "major",
+    status: "assigned",
+    floorId: "fl-10",
+    unit: "10C",
+    locationNote: "West elevation, grid C/10",
+    pin: { x: 12, y: 46 },
+    assigneeId: "p-omar",
+    reporterId: "p-maya",
+    dueDate: daysFromNow(8, 17),
+    createdAt: daysFromNow(-2, 8),
+    updatedAt: daysFromNow(-2, 9),
+    photos: [photo("ph-15", facade, 2, "Proud panel from scaffold")],
+    activity: [
+      act("a-27", 2, "p-maya", "created", "Facade consultant observation."),
+      act("a-28", 2, "p-maya", "assignment", "Assigned to Ridge Structural with envelope crew."),
+    ],
+  },
+];
+
+export function createSeedState() {
+  return {
+    people: JSON.parse(JSON.stringify(people)) as typeof people,
+    projects: JSON.parse(JSON.stringify(projects)) as typeof projects,
+    defects: JSON.parse(JSON.stringify(defects)) as typeof defects,
+    currentUserId: null as string | null,
+    activeProjectId: "pr-riverside",
+  };
+}
