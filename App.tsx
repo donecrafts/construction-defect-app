@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -9,16 +8,10 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { LoginScreen } from "./src/screens/LoginScreen";
 import { DashboardScreen } from "./src/screens/DashboardScreen";
 import { DefectsScreen } from "./src/screens/DefectsScreen";
-import { DefectDetailScreen } from "./src/screens/DefectDetailScreen";
-import { NewDefectScreen } from "./src/screens/NewDefectScreen";
 import { ProjectsScreen } from "./src/screens/ProjectsScreen";
 import { ReportsScreen } from "./src/screens/ReportsScreen";
 import { TeamScreen } from "./src/screens/TeamScreen";
-import {
-  useActiveProject,
-  useAppStore,
-  useCurrentUser,
-} from "./src/store/useAppStore";
+import { useActiveProject, useCurrentUser } from "./src/store/useAppStore";
 import type { MainTabParamList, RootStackParamList } from "./src/navigation/types";
 import { colors } from "./src/theme";
 
@@ -56,7 +49,7 @@ function MainTabs() {
         options={{
           title: project?.code ?? "Board",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="speedometer-outline" color={color} size={size} />
+            <Ionicons name="grid-outline" color={color} size={size} />
           ),
         }}
       />
@@ -65,7 +58,7 @@ function MainTabs() {
         component={DefectsScreen}
         options={{
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="clipboard-outline" color={color} size={size} />
+            <Ionicons name="list-outline" color={color} size={size} />
           ),
         }}
       />
@@ -74,7 +67,7 @@ function MainTabs() {
         component={ProjectsScreen}
         options={{
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="map-outline" color={color} size={size} />
+            <Ionicons name="business-outline" color={color} size={size} />
           ),
         }}
       />
@@ -84,7 +77,7 @@ function MainTabs() {
         options={{
           title: "Punch list",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="document-text-outline" color={color} size={size} />
+            <Ionicons name="reader-outline" color={color} size={size} />
           ),
         }}
       />
@@ -103,82 +96,55 @@ function MainTabs() {
 
 export default function App() {
   const user = useCurrentUser();
-  const [ready, setReady] = useState(useAppStore.persist.hasHydrated());
-
-  useEffect(() => {
-    const timeout = setTimeout(() => setReady(true), 1200);
-    const unsub = useAppStore.persist.onFinishHydration(() => {
-      clearTimeout(timeout);
-      setReady(true);
-    });
-    if (useAppStore.persist.hasHydrated()) {
-      clearTimeout(timeout);
-      setReady(true);
-    }
-    return () => {
-      clearTimeout(timeout);
-      unsub();
-    };
-  }, []);
-
-  if (!ready) {
-    return (
-      <View style={styles.boot}>
-        <ActivityIndicator color={colors.amber} />
-        <Text style={styles.bootText}>Opening the defect book…</Text>
-      </View>
-    );
-  }
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer theme={navTheme}>
-        <StatusBar style="light" />
-        <Stack.Navigator
-          screenOptions={{
-            headerStyle: { backgroundColor: colors.ink },
-            headerTintColor: colors.paper,
-            contentStyle: { backgroundColor: colors.paper },
-          }}
-        >
-          {user ? (
-            <>
+      <View style={styles.root}>
+        <NavigationContainer theme={navTheme}>
+          <StatusBar style="light" />
+          <Stack.Navigator
+            screenOptions={{
+              headerStyle: { backgroundColor: colors.ink },
+              headerTintColor: colors.paper,
+              contentStyle: { backgroundColor: colors.paper },
+            }}
+          >
+            {user ? (
+              <>
+                <Stack.Screen
+                  name="Main"
+                  component={MainTabs}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="DefectDetail"
+                  getComponent={() =>
+                    require("./src/screens/DefectDetailScreen").DefectDetailScreen
+                  }
+                  options={{ title: "Snag" }}
+                />
+                <Stack.Screen
+                  name="NewDefect"
+                  getComponent={() =>
+                    require("./src/screens/NewDefectScreen").NewDefectScreen
+                  }
+                  options={{ title: "Log a snag" }}
+                />
+              </>
+            ) : (
               <Stack.Screen
-                name="Main"
-                component={MainTabs}
+                name="Login"
+                component={LoginScreen}
                 options={{ headerShown: false }}
               />
-              <Stack.Screen
-                name="DefectDetail"
-                component={DefectDetailScreen}
-                options={{ title: "Snag" }}
-              />
-              <Stack.Screen
-                name="NewDefect"
-                component={NewDefectScreen}
-                options={{ title: "Log a snag" }}
-              />
-            </>
-          ) : (
-            <Stack.Screen
-              name="Login"
-              component={LoginScreen}
-              options={{ headerShown: false }}
-            />
-          )}
-        </Stack.Navigator>
-      </NavigationContainer>
+            )}
+          </Stack.Navigator>
+        </NavigationContainer>
+      </View>
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  boot: {
-    flex: 1,
-    backgroundColor: colors.ink,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-  },
-  bootText: { color: colors.paper },
+  root: { flex: 1, backgroundColor: colors.paper },
 });

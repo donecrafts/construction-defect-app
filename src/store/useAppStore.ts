@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
 import { createSeedState } from "../data/seed";
 import { canTransition, nextSnagNumber } from "../lib/defects";
 import type {
@@ -55,9 +54,7 @@ function activity(
 
 const seed = createSeedState();
 
-export const useAppStore = create<AppState>()(
-  persist(
-    (set, get) => ({
+export const useAppStore = create<AppState>()((set, get) => ({
       ...seed,
       signIn: (personId) => set({ currentUserId: personId }),
       signOut: () => set({ currentUserId: null }),
@@ -210,19 +207,7 @@ export const useAppStore = create<AppState>()(
         });
       },
       resetDemo: () => set(createSeedState()),
-    }),
-    {
-      name: "siteledger-demo",
-      version: 1,
-      storage: createJSONStorage(() => {
-        // Prefer browser storage in tests/web. React Native has `window` but no
-        // real localStorage — using it can hang Expo Go at startup.
-        if (typeof document !== "undefined") return localStorage;
-        return require("@react-native-async-storage/async-storage").default;
-      }),
-    },
-  ),
-);
+}));
 
 export function useCurrentUser(): Person | null {
   return useAppStore((s) => s.people.find((p) => p.id === s.currentUserId) ?? null);
