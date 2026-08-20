@@ -2,6 +2,27 @@
 
 SiteLedger is an **Expo / React Native** punch-list app. Open it on your phone with **Expo Go**.
 
+## Test on your PC (localhost)
+
+In PowerShell:
+
+```powershell
+cd $HOME\Documents\construction-defect-app
+git pull origin cursor/construction-defect-tracker-5644
+npm install
+npx expo start --web --localhost --port 8081
+```
+
+Then open this in Chrome or Edge:
+
+**http://localhost:8081**
+
+If PowerShell says port 8081 is already in use and switches to 8082, use:
+
+**http://localhost:8082**
+
+Press `Ctrl+C` in PowerShell to stop it.
+
 ## Expo Go stuck at Bundling 99%
 
 Use **production mode**. The normal debug bundle often hangs at 99% on Windows + tunnel.
