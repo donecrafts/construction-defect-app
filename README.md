@@ -6,7 +6,31 @@ SiteLedger is an **Expo / React Native** punch-list app. Open it on your phone w
 
 Install [Git](https://git-scm.com), [Node.js LTS](https://nodejs.org), and **Expo Go** on your phone ([Android](https://play.google.com/store/apps/details?id=host.exp.exponent) or [iOS](https://apps.apple.com/app/expo-go/id982107779)).
 
-Then paste these commands in **PowerShell**:
+### If the project is already cloned
+
+Do **not** install `@expo/ngrok` globally. Install it in the project, free port 8081, then start the tunnel:
+
+```powershell
+cd $HOME\Documents\construction-defect-app
+git fetch origin
+git checkout cursor/construction-defect-tracker-5644
+git pull origin cursor/construction-defect-tracker-5644
+npm install
+
+Get-NetTCPConnection -LocalPort 8081,8082 -ErrorAction SilentlyContinue |
+  ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
+
+npx expo start --tunnel --port 8081
+```
+
+When Metro is up you should see a **QR code** in the terminal (or press **`c`** to show it).
+
+- **Android:** open **Expo Go** → **Scan QR code**
+- **iPhone:** scan with the **Camera** app → open in **Expo Go**
+
+If PowerShell does not draw the QR code, look for a line starting with `exp://` and in Expo Go choose **Enter URL manually**.
+
+### Fresh clone
 
 ```powershell
 cd $HOME\Documents
@@ -17,35 +41,19 @@ npm install
 npx expo start --tunnel
 ```
 
-When the QR code appears:
+### Same Wi‑Fi, skip tunnel
 
-1. **Android:** open **Expo Go** → tap **Scan QR code**.
-2. **iPhone:** open the **Camera** app, scan the QR code, then open in **Expo Go**.
-
-`--tunnel` is the reliable option on Windows so your phone can reach the packager even if LAN discovery is blocked.
-
-If you already cloned the repo, skip clone and run:
+Phone and PC must be on the same Wi‑Fi. Allow Node.js through Windows Firewall if asked.
 
 ```powershell
-cd $HOME\Documents\construction-defect-app
-git fetch origin
-git checkout cursor/construction-defect-tracker-5644
-git pull origin cursor/construction-defect-tracker-5644
-npm install
-npx expo start --tunnel
-```
-
-Same Wi‑Fi, no tunnel:
-
-```powershell
-npx expo start
+npx expo start --lan
 ```
 
 ## Scripts
 
 ```powershell
 npm start              # expo start
-npm run start:tunnel   # expo start --tunnel
+npm run start:tunnel   # expo start --tunnel (uses local @expo/ngrok)
 npm test
 ```
 
