@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-ink: #1c1917;
+  --color-ink-soft: #44403c;
+  --color-paper: #f3efe4;
+  --color-paper-2: #e8e1d1;
+  --color-rule: #d6cbb6;
+  --color-amber: #d97706;
+  --color-safety: #c2410c;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: #fde68a;
+  color: #1c1917;
+}
+
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgb(28 25 23 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(28 25 23 / 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}
