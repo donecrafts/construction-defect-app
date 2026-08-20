@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "SiteLedger",
+    "slug": "siteledger",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": "siteledger",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1c1917"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.donecrafts.siteledger",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "SiteLedger attaches site photos to construction defects.",
+        "NSCameraUsageDescription": "SiteLedger captures defect evidence on site."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1c1917",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.donecrafts.siteledger",
+      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE"]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "SiteLedger attaches site photos to construction defects.",
+          "cameraPermission": "SiteLedger captures defect evidence on site."
+        }
+      ]
+    ]
+  }
+}

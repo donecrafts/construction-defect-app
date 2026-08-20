@@ -1,50 +1,98 @@
-import { Link } from "react-router-dom";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Defect, Person } from "../types";
 import { isOverdue, snagCode } from "../lib/defects";
 import { formatDate, relativeDay } from "../lib/format";
+import { colors } from "../theme";
 import { SeverityBadge, StatusBadge, TradeChip } from "./Badges";
 
 export function DefectCard({
   defect,
   people,
+  onPress,
 }: {
   defect: Defect;
   people: Person[];
+  onPress: () => void;
 }) {
   const assignee = people.find((p) => p.id === defect.assigneeId);
   const overdue = isOverdue(defect);
 
   return (
-    <Link
-      to={`/app/defects/${defect.id}`}
-      className="group block rounded-xl border border-rule bg-white p-4 shadow-[0_1px_0_rgba(28,25,23,0.04)] transition hover:-translate-y-0.5 hover:border-stone-400"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <p className="font-mono text-[11px] tracking-wider text-stone-500">
-          {snagCode(defect.snagNumber)}
-          <span className="mx-2 text-rule">/</span>
-          {defect.unit}
-        </p>
+    <Pressable onPress={onPress} style={styles.card}>
+      <View style={styles.row}>
+        <Text style={styles.meta}>
+          {snagCode(defect.snagNumber)}  /  {defect.unit}
+        </Text>
         <SeverityBadge severity={defect.severity} />
-      </div>
-      <h3 className="mt-2 font-medium leading-snug text-ink group-hover:text-safety">
-        {defect.title}
-      </h3>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      </View>
+      <Text style={styles.title}>{defect.title}</Text>
+      <View style={styles.tags}>
         <StatusBadge status={defect.status} />
         <TradeChip trade={defect.trade} />
-        {overdue && (
-          <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-800">
-            Overdue
-          </span>
-        )}
-      </div>
-      <div className="mt-4 flex items-center justify-between text-xs text-stone-500">
-        <span>{assignee ? assignee.name : "Unassigned"}</span>
-        <span>
+        {overdue ? (
+          <View style={styles.overdue}>
+            <Text style={styles.overdueText}>Overdue</Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.foot}>{assignee ? assignee.name : "Unassigned"}</Text>
+        <Text style={styles.foot}>
           Due {defect.dueDate ? `${formatDate(defect.dueDate)} · ${relativeDay(defect.dueDate)}` : "—"}
-        </span>
-      </div>
-    </Link>
+        </Text>
+      </View>
+    </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.white,
+    borderColor: colors.rule,
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 14,
+    marginBottom: 12,
+  },
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 8,
+  },
+  meta: {
+    fontSize: 11,
+    letterSpacing: 0.8,
+    color: colors.muted,
+    fontVariant: ["tabular-nums"],
+  },
+  title: {
+    marginTop: 8,
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.ink,
+  },
+  tags: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    marginTop: 10,
+  },
+  overdue: {
+    backgroundColor: colors.redBg,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  overdueText: {
+    color: colors.red,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  foot: {
+    marginTop: 12,
+    fontSize: 12,
+    color: colors.muted,
+    flexShrink: 1,
+  },
+});

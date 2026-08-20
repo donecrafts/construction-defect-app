@@ -1,72 +1,121 @@
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { DefectStatus, Severity, Trade } from "../types";
-import { cn } from "../lib/format";
 import { severityLabel, statusLabel, tradeLabel } from "../lib/format";
+import { colors, severityColor, statusColor } from "../theme";
 
-const severityClass: Record<Severity, string> = {
-  critical: "bg-red-700 text-white",
-  major: "bg-orange-600 text-white",
-  minor: "bg-amber-200 text-amber-950",
-  observation: "bg-sky-100 text-sky-950",
-};
-
-const statusClass: Record<DefectStatus, string> = {
-  open: "bg-stone-200 text-stone-800",
-  assigned: "bg-amber-100 text-amber-950",
-  "in-progress": "bg-orange-100 text-orange-950",
-  "ready-for-inspection": "bg-teal-100 text-teal-950",
-  closed: "bg-emerald-700 text-white",
-  reopened: "bg-rose-100 text-rose-950",
-};
-
-export function SeverityBadge({ severity }: { severity: Severity }) {
+export function Pill({
+  label,
+  bg,
+  fg,
+}: {
+  label: string;
+  bg: string;
+  fg: string;
+}) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
-        severityClass[severity],
-      )}
-    >
-      {severityLabel(severity)}
-    </span>
+    <View style={[styles.pill, { backgroundColor: bg }]}>
+      <Text style={[styles.pillText, { color: fg }]}>{label}</Text>
+    </View>
   );
 }
 
+export function SeverityBadge({ severity }: { severity: Severity }) {
+  const tone = severityColor[severity];
+  return <Pill label={severityLabel(severity)} bg={tone.bg} fg={tone.fg} />;
+}
+
 export function StatusBadge({ status }: { status: DefectStatus }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold",
-        statusClass[status],
-      )}
-    >
-      {statusLabel(status)}
-    </span>
-  );
+  const tone = statusColor[status];
+  return <Pill label={statusLabel(status)} bg={tone.bg} fg={tone.fg} />;
 }
 
 export function TradeChip({ trade }: { trade: Trade }) {
   return (
-    <span className="inline-flex items-center rounded-sm border border-stone-300 bg-white px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-stone-600">
-      {tradeLabel(trade)}
-    </span>
+    <View style={styles.trade}>
+      <Text style={styles.tradeText}>{tradeLabel(trade)}</Text>
+    </View>
   );
 }
 
-export function Avatar({
-  initials,
-  className,
-}: {
-  initials: string;
-  className?: string;
-}) {
+export function Avatar({ initials }: { initials: string }) {
   return (
-    <span
-      className={cn(
-        "inline-flex h-8 w-8 items-center justify-center rounded-full bg-stone-800 text-[11px] font-semibold text-amber-100",
-        className,
-      )}
-    >
-      {initials}
-    </span>
+    <View style={styles.avatar}>
+      <Text style={styles.avatarText}>{initials}</Text>
+    </View>
   );
 }
+
+export function Chip({
+  label,
+  active,
+  onPress,
+}: {
+  label: string;
+  active?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={[styles.chip, active && styles.chipOn]}
+    >
+      <Text style={[styles.chipText, active && styles.chipTextOn]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  pill: {
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  pillText: {
+    fontSize: 11,
+    fontWeight: "700",
+    textTransform: "uppercase",
+  },
+  trade: {
+    borderColor: colors.rule,
+    borderWidth: 1,
+    borderRadius: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    backgroundColor: colors.white,
+  },
+  tradeText: {
+    fontSize: 11,
+    letterSpacing: 0.6,
+    textTransform: "uppercase",
+    color: colors.stone,
+  },
+  avatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.ink,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarText: {
+    color: colors.amberSoft,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  chip: {
+    backgroundColor: colors.paper2,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  chipOn: {
+    backgroundColor: colors.ink,
+  },
+  chipText: {
+    fontSize: 12,
+    color: colors.stone,
+  },
+  chipTextOn: {
+    color: colors.paper,
+  },
+});

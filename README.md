@@ -1,38 +1,56 @@
 # SiteLedger — construction defect tracker
 
-SiteLedger is a browser-based punch-list / snagging book for construction QA. Site managers, inspectors, and trade contractors log defects with photos and floor-plate pins, assign them, walk a status workflow, and print a handover punch list.
+SiteLedger is an **Expo / React Native** punch-list app. Open it on your phone with **Expo Go**.
 
-The demo ships with two jobs (Riverside Residences — Tower B, Harbor Medical Annex) and realistic seed snags. Everything lives in `localStorage` — no backend required.
+## Run on Windows PowerShell + Expo Go
 
-## Stack
+Install [Git](https://git-scm.com), [Node.js LTS](https://nodejs.org), and **Expo Go** on your phone ([Android](https://play.google.com/store/apps/details?id=host.exp.exponent) or [iOS](https://apps.apple.com/app/expo-go/id982107779)).
 
-- Vite + React 19 + TypeScript
-- Tailwind CSS 4
-- Zustand (persisted demo state)
-- React Router
-- Recharts
-- Vitest
+Then paste these commands in **PowerShell**:
+
+```powershell
+cd $HOME\Documents
+git clone https://github.com/donecrafts/construction-defect-app.git
+cd construction-defect-app
+git checkout cursor/construction-defect-tracker-5644
+npm install
+npx expo start --tunnel
+```
+
+When the QR code appears:
+
+1. **Android:** open **Expo Go** → tap **Scan QR code**.
+2. **iPhone:** open the **Camera** app, scan the QR code, then open in **Expo Go**.
+
+`--tunnel` is the reliable option on Windows so your phone can reach the packager even if LAN discovery is blocked.
+
+If you already cloned the repo, skip clone and run:
+
+```powershell
+cd $HOME\Documents\construction-defect-app
+git fetch origin
+git checkout cursor/construction-defect-tracker-5644
+git pull origin cursor/construction-defect-tracker-5644
+npm install
+npx expo start --tunnel
+```
+
+Same Wi‑Fi, no tunnel:
+
+```powershell
+npx expo start
+```
 
 ## Scripts
 
-```sh
-npm install
-npm run dev      # http://localhost:5173
+```powershell
+npm start              # expo start
+npm run start:tunnel   # expo start --tunnel
 npm test
-npm run build
 ```
 
-Pick a persona on the login screen. **Reset** in the sidebar restores the seed register.
+Pick a persona on the login screen. **Trades → Reset demo data** restores the seed register.
 
-## What is in the book
+## Stack
 
-- Role-aware views: contractors only see their trade plus assigned work
-- Severity, trade, status, assignee, and overdue filters
-- Floor-plate pins you can place by clicking the drawing
-- Photo attach (stored as data URLs in the browser)
-- Status workflow: open → assigned → in progress → ready for inspection → closed, with reopen
-- Printable punch list (`Punch list` → Print / PDF)
-
-## Deploy
-
-This is a static SPA. Any static host works; `vercel.json` rewrites all routes to `index.html`.
+Expo SDK 57, React Native, React Navigation, Zustand (persisted), Vitest for domain tests.

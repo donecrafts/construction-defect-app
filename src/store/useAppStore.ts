@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { createSeedState } from "../data/seed";
 import { canTransition, nextSnagNumber } from "../lib/defects";
 import type {
@@ -214,6 +214,11 @@ export const useAppStore = create<AppState>()(
     {
       name: "siteledger-demo",
       version: 1,
+      storage: createJSONStorage(() =>
+        typeof localStorage !== "undefined"
+          ? localStorage
+          : require("@react-native-async-storage/async-storage").default,
+      ),
     },
   ),
 );
