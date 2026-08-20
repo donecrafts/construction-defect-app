@@ -516,9 +516,9 @@ export const defects: Defect[] = [
 
 export function createSeedState() {
   return {
-    people: structuredClone(people),
-    projects: structuredClone(projects),
-    defects: structuredClone(defects),
+    people: JSON.parse(JSON.stringify(people)) as typeof people,
+    projects: JSON.parse(JSON.stringify(projects)) as typeof projects,
+    defects: JSON.parse(JSON.stringify(defects)) as typeof defects,
     currentUserId: null as string | null,
     activeProjectId: "pr-riverside",
   };

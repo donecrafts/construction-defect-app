@@ -1,4 +1,4 @@
-import { ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { people } from "../data/seed";
 import { roleLabel } from "../lib/format";
@@ -11,20 +11,14 @@ export function LoginScreen() {
 
   return (
     <View style={styles.root}>
-      <ImageBackground
-        source={{
-          uri: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1400&q=80",
-        }}
-        style={styles.hero}
-        imageStyle={{ opacity: 0.45 }}
-      >
+      <View style={styles.hero}>
         <SafeAreaView style={styles.heroSafe}>
           <Text style={styles.brand}>SiteLedger</Text>
           <Text style={styles.headline}>
             Every snag, from first photo to signed-off handover.
           </Text>
         </SafeAreaView>
-      </ImageBackground>
+      </View>
       <ScrollView contentContainerStyle={styles.list}>
         <Text style={styles.lead}>
           Pick a role. This demo stays on your phone — open it in Expo Go.
@@ -52,7 +46,7 @@ export function LoginScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.ink },
-  hero: { minHeight: 220, justifyContent: "flex-end" },
+  hero: { minHeight: 220, justifyContent: "flex-end", backgroundColor: "#292524" },
   heroSafe: { padding: 20, paddingBottom: 24 },
   brand: {
     color: colors.amber,

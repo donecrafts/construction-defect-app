@@ -5,13 +5,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import {
-  ClipboardList,
-  LayoutDashboard,
-  MapPinned,
-  ScrollText,
-  Users,
-} from "lucide-react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { LoginScreen } from "./src/screens/LoginScreen";
 import { DashboardScreen } from "./src/screens/DashboardScreen";
 import { DefectsScreen } from "./src/screens/DefectsScreen";
@@ -61,21 +55,27 @@ function MainTabs() {
         component={DashboardScreen}
         options={{
           title: project?.code ?? "Board",
-          tabBarIcon: ({ color, size }) => <LayoutDashboard color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="speedometer-outline" color={color} size={size} />
+          ),
         }}
       />
       <Tabs.Screen
         name="Snags"
         component={DefectsScreen}
         options={{
-          tabBarIcon: ({ color, size }) => <ClipboardList color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="clipboard-outline" color={color} size={size} />
+          ),
         }}
       />
       <Tabs.Screen
         name="Projects"
         component={ProjectsScreen}
         options={{
-          tabBarIcon: ({ color, size }) => <MapPinned color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="map-outline" color={color} size={size} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -83,14 +83,18 @@ function MainTabs() {
         component={ReportsScreen}
         options={{
           title: "Punch list",
-          tabBarIcon: ({ color, size }) => <ScrollText color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="document-text-outline" color={color} size={size} />
+          ),
         }}
       />
       <Tabs.Screen
         name="Trades"
         component={TeamScreen}
         options={{
-          tabBarIcon: ({ color, size }) => <Users color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="people-outline" color={color} size={size} />
+          ),
         }}
       />
     </Tabs.Navigator>
@@ -102,9 +106,19 @@ export default function App() {
   const [ready, setReady] = useState(useAppStore.persist.hasHydrated());
 
   useEffect(() => {
-    const unsub = useAppStore.persist.onFinishHydration(() => setReady(true));
-    if (useAppStore.persist.hasHydrated()) setReady(true);
-    return unsub;
+    const timeout = setTimeout(() => setReady(true), 1200);
+    const unsub = useAppStore.persist.onFinishHydration(() => {
+      clearTimeout(timeout);
+      setReady(true);
+    });
+    if (useAppStore.persist.hasHydrated()) {
+      clearTimeout(timeout);
+      setReady(true);
+    }
+    return () => {
+      clearTimeout(timeout);
+      unsub();
+    };
   }, []);
 
   if (!ready) {

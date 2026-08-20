@@ -214,11 +214,12 @@ export const useAppStore = create<AppState>()(
     {
       name: "siteledger-demo",
       version: 1,
-      storage: createJSONStorage(() =>
-        typeof localStorage !== "undefined"
-          ? localStorage
-          : require("@react-native-async-storage/async-storage").default,
-      ),
+      storage: createJSONStorage(() => {
+        // Prefer browser storage in tests/web. React Native has `window` but no
+        // real localStorage — using it can hang Expo Go at startup.
+        if (typeof document !== "undefined") return localStorage;
+        return require("@react-native-async-storage/async-storage").default;
+      }),
     },
   ),
 );

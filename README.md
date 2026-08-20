@@ -20,8 +20,18 @@ npm install
 Get-NetTCPConnection -LocalPort 8081,8082 -ErrorAction SilentlyContinue |
   ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
 
-npx expo start --tunnel --port 8081
+npx expo start --tunnel --port 8081 -c
 ```
+
+`-c` clears the Metro cache. Fully close Expo Go on the phone (swipe it away), then scan the new QR code.
+
+If it still sits on **Bundling 99%**, use LAN instead of the tunnel (same Wi‑Fi as the PC):
+
+```powershell
+npx expo start --lan --port 8081 -c
+```
+
+Also update **Expo Go** from the Play Store / App Store so it matches SDK 57.
 
 When Metro is up you should see a **QR code** in the terminal (or press **`c`** to show it).
 
